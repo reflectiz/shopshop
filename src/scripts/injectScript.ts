@@ -21,6 +21,11 @@ export interface ScriptSpec {
   async?: boolean;
   /** Written as data-* attributes; camelCase keys become dash-case. */
   dataset?: Record<string, string>;
+  /**
+   * Sets data-ot-ignore, so OneTrust's OtAutoBlock leaves the script alone and it runs whatever
+   * the visitor chose in the banner. Only for tags that are meant to fire without consent.
+   */
+  otIgnore?: boolean;
   /** Used by vendorScripts/parseBlockParam to simulate a blocked state. */
   blockKey?: BlockKey;
   /**
@@ -58,6 +63,10 @@ export function injectScript(spec: ScriptSpec): HTMLScriptElement | null {
   // including the ORDER BY priority that controllers/scriptsUrl.ts computes. async=false
   // preserves insertion order.
   el.async = spec.async ?? false;
+
+  if (spec.otIgnore) {
+    el.setAttribute('data-ot-ignore', '');
+  }
 
   Object.entries(spec.dataset ?? {}).forEach(([key, value]) => {
     el.dataset[key] = value;
