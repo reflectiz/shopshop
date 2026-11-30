@@ -87,6 +87,9 @@ export const TrackingProbe = () => {
       id: 'tiktok-embed-script',
       src: 'https://www.tiktok.com/embed.js',
       async: true,
+      // Consent Mismatch for the demo: tiktok.com is a declared vendor in the OneTrust banner,
+      // but this fires even after Reject All.
+      otIgnore: true,
     });
     injectScript({
       id: 'linkedin-platform-script',
