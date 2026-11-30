@@ -57,16 +57,19 @@ export function injectScript(spec: ScriptSpec): HTMLScriptElement | null {
 
   const el = document.createElement('script');
   el.id = spec.id;
+
+  // Must come before src: OneTrust's OtAutoBlock decides when src is set, and rewrites a
+  // known vendor's script to type="text/plain" if the attribute is not there yet.
+  if (spec.otIgnore) {
+    el.setAttribute('data-ot-ignore', '');
+  }
+
   el.src = spec.src;
 
   // Dynamically created scripts default to async=true, which discards execution order —
   // including the ORDER BY priority that controllers/scriptsUrl.ts computes. async=false
   // preserves insertion order.
   el.async = spec.async ?? false;
-
-  if (spec.otIgnore) {
-    el.setAttribute('data-ot-ignore', '');
-  }
 
   Object.entries(spec.dataset ?? {}).forEach(([key, value]) => {
     el.dataset[key] = value;
